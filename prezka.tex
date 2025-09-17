@@ -4,8 +4,8 @@
 % Add TikZ package for drawing graphs
 \usepackage{tikz}
 
-% \usetheme{metropolis}
-\usetheme{Warsaw}
+\usetheme{metropolis}
+% \usetheme{Warsaw}
 \title{Markow Decision Processes and Reinforcement Learning}
 \author{Kacper Drozd, Michał Zięć}
 \institute{Uniwersytet Jagielloński w Krakowie}
@@ -270,8 +270,29 @@
 
 
 \subsection{Solving with Incomplete Data}
-\begin{frame}
-    Monte Carlo
+\begin{frame}{Monte Carlo and Sarsa Algorithms}
+    When the transition kernel is unknown, we use sample-based methods to estimate value functions and improve policies.
+    \begin{block}{Monte Carlo Algorithm}
+        Estimates $V_\pi(s)$ or $Q_\pi(s,a)$ by averaging returns from multiple episodes starting from $(s,a)$, without requiring knowledge of the environment's dynamics.
+    \end{block}\pause
+    \begin{block}{Sarsa Algorithm}
+        An on-policy temporal-difference method that updates $Q_\pi(s,a)$ using observed transitions $(s,a,r,s',a')$:
+        \[
+            Q(s,a) \leftarrow Q(s,a) + \alpha \left[ r + \beta Q(s',a') - Q(s,a) \right]
+        \]
+        Sarsa learns the value of the policy actually being followed, including exploration steps.
+    \end{block}
 \end{frame}
+
+\begin{frame}{Exploration vs. Exploitation}
+    \begin{block}{Exploration}
+        The agent tries new actions to discover potentially better rewards and improve its knowledge of the environment.
+    \end{block}\pause
+    \begin{block}{Exploitation}
+        The agent selects actions it believes to be optimal based on current knowledge, aiming to maximize immediate reward.
+    \end{block}\pause
+    \textbf{Balancing exploration and exploitation is crucial:} Too much exploitation may prevent finding the optimal policy, while too much exploration may slow down learning. Common strategies include $\epsilon$-greedy policies and decaying exploration rates.
+\end{frame}
+
 
 \end{document}
