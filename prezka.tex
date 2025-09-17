@@ -4,10 +4,10 @@
 % Add TikZ package for drawing graphs
 \usepackage{tikz}
 
-\usetheme{metropolis}
-% \usetheme{Warsaw}
+% \usetheme{metropolis}
+\usetheme{Warsaw}
 \title{Markow Decision Processes and Reinforcement Learning}
-\author{Kacper Drozd, Michal Zięć}
+\author{Kacper Drozd, Michał Zięć}
 \institute{Uniwersytet Jagielloński w Krakowie}
 \date[]{XXVI International Workshop for Young Mathematicians "Combinatorics" 15-20/09/2025}
 
@@ -17,21 +17,38 @@
 \newcommand{\State}{\mathbb{S}}
 \newcommand{\Action}{\mathbb{A}}
 
+\newcommand{\EV}[1]{\mathbb{E}\left[ \,{#1}\,\right]}
+\newcommand{\EVC}[2]{\mathbb{E}\left[ \,{#1}\, \middle| \, {#2} \,\right]}
+\newcommand{\EVp}[1]{\mathbb{E}^\pi\!\left[ \,{#1}\,\right]}
+\newcommand{\EVCp}[2]{\mathbb{E}^\pi\!\left[ \,{#1}\, \middle| \, {#2} \,\right]}
+
+
+% show outline at each section
+\AtBeginSubsection
+{
+  \begin{frame}
+    \frametitle{Outline}
+    \tableofcontents[currentsubsection]
+  \end{frame}
+}
+
 \begin{document}
 
 \begin{frame}
     \titlepage
 \end{frame}
-
 \begin{frame}{Outline}
     \tableofcontents
 \end{frame}
-
+\begin{frame}{Affiliation}
+    \centering
+    The research was funded by the Excellence Initiative - Research University programme at the Jagiellonian University in Kraków.
+\end{frame}
 
 
 \section{Markow Decision Processes}
 \subsection{Introduction}
-\begin{frame}{Markow Decision Process}
+\begin{frame}{Markow Process}
     \centering
     \begin{block}{discrete time Markow Process}
         Stochastic Process
@@ -40,7 +57,7 @@
     \end{block}
     \pause
     \begin{figure}
-    \begin{tikzpicture}<2>[scale=1]
+    \begin{tikzpicture}[scale=1]
         % Draw nodes
         % Draw nodes explicitly
         \node[circle,draw,fill=white] (n00) at (0,0) {};
@@ -72,7 +89,7 @@
     \end{figure}
 
     \pause
-    transition probability:
+    transition kernel:
         \( P[X_{t+1} = s' \mid X_t = s] \)
     
 \end{frame}
@@ -83,53 +100,178 @@
         Agent which can take \textbf{actions} $a \in \Action(s)$ where $s \in \State$.\\
         Feedback is given via \textbf{reward} $r \in \Real$
     \end{block}
+    \pause
 
-    \onslide*<2>{
     \begin{figure}
     \begin{tikzpicture}[scale=1]
-        \draw (-2.5, 1.5) -- (-1.5, 2.5);
-        \draw (-2.5,-0.5) -- ( 0.5, 2.5);
-        \draw (-2.5,-2.5) -- ( 2.5, 2.5);
-        \draw (-0.5,-2.5) -- ( 2.5, 0.5);
-        \draw ( 1.5,-2.5) -- ( 2.5,-1.5);
-        
-        \draw (-1.5,-2.5) -- (-2.5,-1.5);
-        \draw ( 0.5,-2.5) -- (-2.5, 0.5);
-        \draw ( 2.5,-2.5) -- (-2.5, 2.5);
-        \draw ( 2.5,-0.5) -- (-0.5, 2.5);
-        \draw ( 2.5, 1.5) -- ( 1.5, 2.5);
-        
-        \filldraw[color=black, fill=white] (-2,-2) circle (3pt);
-        \filldraw[color=black, fill=white] (-2, 0) circle (3pt);
-        \filldraw[color=black, fill=white] (-2, 2) circle (3pt);
-        \filldraw[color=black, fill=white] ( 0,-2) circle (3pt);
-        \filldraw[color=black, fill=white] ( 0, 0) circle (3pt);
-        \filldraw[color=black, fill=white] ( 0, 2) circle (3pt);
-        \filldraw[color=black, fill=white] ( 2,-2) circle (3pt);
-        \filldraw[color=black, fill=white] ( 2, 0) circle (3pt);
-        \filldraw[color=black, fill=white] ( 2, 2) circle (3pt);
-        \filldraw[color=black, fill=white] (-1,-1) circle (3pt);
-        \filldraw[color=black, fill=white] (-1, 1) circle (3pt);
-        \filldraw[color=black, fill=white] ( 1,-1) circle (3pt);
-        \filldraw[color=black, fill=white] ( 1, 1) circle (3pt);
-                
+        % Draw nodes
+        % Draw nodes explicitly
+        \node[circle,draw,fill=white] (n00) at (0,0) {};
+        \node[circle,draw,fill=white] (n01) at (0,1) {};
+        \node[circle,draw,fill=white] (n02) at (0,2) {};
+        \node[circle,draw,fill=white] (n10) at (1,0) {};
+        \node[circle,draw,fill=white] (n11) at (1,1) {};
+        \node[circle,draw,fill=white] (n12) at (1,2) {};
+        \node[circle,draw,fill=white] (n20) at (2,0) {};
+        \node[circle,draw,fill=white] (n21) at (2,1) {};
+        \node[circle,draw,fill=white] (n22) at (2,2) {};
+
+        % Draw horizontal edges explicitly
+        \draw (n00) -- (n10);
+        \draw (n10) -- (n20);
+        \draw (n01) -- (n11);
+        \draw (n11) -- (n21);
+        \draw (n02) -- (n12);
+        \draw (n12) -- (n22);
+
+        % Draw vertical edges explicitly
+        \draw (n00) -- (n01);
+        \draw (n01) -- (n02);
+        \draw (n10) -- (n11);
+        \draw (n11) -- (n12);
+        \draw (n20) -- (n21);
+        \draw (n21) -- (n22);
     \end{tikzpicture}
     \end{figure}
-    transition probability $ P[X_{t+1} = s', R_{t+1} = r \mid X_t = s, A_t = a] $
-    }
+    \pause
+    transition kernel $ P[X_{t+1} = s', R_{t+1} = r \mid X_t = s, A_t = a] $
+\end{frame}
+    
+\begin{frame}{Markow Decision Process}
+    \centering
+    \begin{block}{discrete time Markow Decision Process}
+        Quintuple of 
+        \begin{equation*}
+            (\State,\Action,\{\Action(s)\mid s \in \State\},\{\text{Transition Kernels}\}, \Real)
+        \end{equation*}
+        Remark that $(S_t,A_t)$ is itself also a Markow Process.
+    \end{block} \pause
 
-    \onslide*<3>{
     \begin{block}{Objective}
-    Maximise expected reward: 
-    \[ \text{E}\left[\sum \limits_{t=0}^{\infty} \beta^t R_t\right] \]
+    Maximise \onslide*<3->{\textbf{expected} }reward: 
+    \onslide*<2>{\[ \sum \limits_{t=0}^{\text{end}} R_t \]}
+    \onslide*<3->{\[ \EV{\sum \limits_{t=0}^{\infty} \beta^t R_{t+1}}, \quad \beta \in (0,1) \]
+    or $\beta =1$ if stoping time finite.}
     \end{block}
-    }
+\end{frame}
 
+\subsection{Solving MDPs}
+\begin{frame}{Value Function and Policy $\pi$}
+    We define the Value Function
+    \begin{equation*}
+        V(s) := \sup \EVC{\sum\limits_{k=0}^\infty \beta^k R_{t+k+1}}{S_t = s}. 
+    \end{equation*}
+    \pause
+    We \alert<2>{control} the MDP by selecting policy $\pi$:
+    \begin{equation*}
+        \pi(a\mid s) = P[A_t =a \mid S_t = s]
+        % Note the time independence!
+    \end{equation*}\pause
+    \begin{equation*}
+        V_\pi(s) := \EVCp{\sum\limits_{k=0}^\infty \beta^k R_{t+k+1}}{S_t = s}         
+    \end{equation*}
+\end{frame}
+\begin{frame}{Bellman Equation}
+    \begin{align*}
+        V_\pi(s) &= \EVCp{\sum\limits_{t=0}^\infty \beta^k R_{t+1}}{S_0 = s}\\
+        &= \EVCp{R_{1}+\beta\sum\limits_{t=0}^\infty \beta^k R_{t+2}}{S_0 = s}\\
+        &= \EVCp{R_{1}+\beta\,\EVCp{\sum\limits_{t=0}^\infty \beta^k R_{t+2}}{S_1}}{S_0 = s}
+    \end{align*}\pause
+    Bellman equation:
+    \begin{equation*}
+        V_\pi(s)= \EVCp{R_{1}+\beta V_\pi(S_1)}{S_0 = s}
+    \end{equation*}
+    % \pause
+    % Linear system of $|\State|$ equations, each of $|\State|\cdot|\Action|\cdot|\left{Rewards\right}|$ summands.
+\end{frame}
+\begin{frame}{Optimal Policy}
+    \begin{theorem}
+        Suppose $W:\State \rightarrow \Real$ satisfies
+        \begin{equation*}
+            W(s)= \max\limits_{a\in\Action(s)} \EVC{R_{1}+\beta W(S_1)}{S_0 = s, A_0 = a}
+        \end{equation*}
+        and the policy $\pi^*: \State\rightarrow\Action$ is such that
+        \begin{equation*}
+            \pi^*(s) \in \arg\max\limits_{a\in\Action(s)} \EVC{R_{1}+\beta W(S_1)}{S_0 = s, A_0 = a}.
+        \end{equation*}
+        Then $W = V$ and $\pi^*$ is an optimal policy.
+    \end{theorem}
+\end{frame}
+\begin{frame}
+    \alert{Proof:} Taking an arbitrary policy $\pi$:
+    \begin{align*}
+        W(s) &= \EVp{W(s)} \\
+        &\geq \EVCp{R_{1}+\beta W(S_1)}{S_0 = s} \\
+        &\geq \EVCp{\sum\limits_{k=0}^{n-1}\beta^k R_{k+1} +\beta^n W(S_n) }{S_0 = s} \\
+        &\geq \EVCp{\sum\limits_{n=0}^\infty \beta^k R_{k+1}}{S_0 = s} \\
+        &= V_\pi(s)
+    \end{align*}\pause
+    Thus, also $W(s) \geq V(s)$. For $\pi^*$, we obtain equalities. And so $W=V$ and $\pi^*$ is optimal. 
+    \begin{flushright}
+        $\Box $
+    \end{flushright}
+
+\end{frame}
+\begin{frame}{Action-Value function $Q$}
+    How do we improve a policy?\pause
+    \begin{equation*}
+        Q_\pi(s,a) := \EVCp{\sum\limits_{k=0}^\infty \beta^k R_{t+k+1}}{S_t = s, A_t = a}
+    \end{equation*}
+    For the optimal case:
+    \begin{equation*}
+        Q(s,a) = \sup\EVC{\sum\limits_{k=0}^\infty \beta^k R_{k+t+1}}{S_t = s, A_t = a}
+    \end{equation*}
+    %Policy improvenment
+\end{frame}
+\begin{frame}{Action-Value function $Q$}
+    Bellman equation for $Q$:
+    \begin{equation*}
+        Q_\pi(s,a) = \EVCp{R_{1}+\beta V_\pi(S_1)}{S_0 = s, A_0 = a}
+    \end{equation*}
+    Optimality equation for $Q$:
+    \begin{equation*}
+        Q(s,a) = \EVC{R_{1}+\beta \max\limits_{a'} Q(S_1,a')}{S_0 = s, A_0 = a}
+    \end{equation*}
+    
+\end{frame}
+
+\subsection{Dynamic Programming}
+\begin{frame}
+    \begin{block}{Policy Evaluation}
+        Given a policy $\pi$, compute $V_\pi$ (or $Q_\pi$).
+    \end{block}\pause
+    \begin{itemize}
+        \item Solve system of $|\State|$ linear equations
+        \item Iteratively apply the Bellman operator to approximate $V_\pi$ (or $Q_\pi$) directly.
+    \end{itemize}
+    For $s \in \State$: initialise $V_0(s)$ arbitrarily, then
+    \begin{equation*}
+        V_{k+1}(s) = \EVCp{R_{1}+\beta V_k(S_1)}{S_0 = s}
+    \end{equation*}
+    Convergence guaranteed by Banach contraction theorem.
+\end{frame}
+\begin{frame}
+    \begin{block}{Policy Improvement}
+        Given $V_\pi$ (or $Q_\pi$), construct a better policy $\pi'$.
+    \end{block}\pause
+    Given a policy $\pi$ we can construct a deterministic policy $\pi'$ by taking $\pi'(s) := \arg\max_a Q_\pi(s,a)$. By \alert{policy improvement theorem}
+    \begin{equation*}
+        Q_\pi(s,\pi'(s)) \geq V_\pi(s) \implies V_{\pi'}(s) \geq V_\pi(s)
+    \end{equation*}\pause
+
+
+    \begin{block}{Policy Iteration}
+        Alternate between Policy Evaluation and Policy Improvement until convergence.
+    \end{block}\pause
+    \begin{block}{Value Iteration}
+        Iteratively apply the Bellman optimality operator to approximate $V$ (or $Q$) directly.
+    \end{block}
 \end{frame}
 
 
-\subsection{Solving MDPs}
-\subsubsection{Transition Probabilities Known}
-\subsubsection{Given Data Incomplete}
+\subsection{Solving with Incomplete Data}
+\begin{frame}
+    Monte Carlo
+\end{frame}
 
 \end{document}
